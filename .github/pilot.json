@@ -1,0 +1,116 @@
+{
+  "repository": "unisanetech/unisane-ops",
+  "version": "0.1.0",
+  "access": "restricted",
+  "packages": [
+    {
+      "name": "@unisane/cloud",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-nkUiJpRr1BoN4YNimqc6Y5x08XIKfGZ382GSJFQy8II0je0FdprO/yE0YQGs29STJsxbM1WqTDzpJY/5/2XGuw==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.1",
+      "tarIntegrity": "sha512-VTSBQF6S91zUPugIvuU+CViPwewm9KKF/GbGZXRImZBypVSuc3jQrLUeslf3lLudQwED2Nz5ScPAoD9VaDDxvQ==",
+      "seals": {
+        "package/pack.manifest.json": "1f3df3be509f727de47217f4554e74c7a576a32115a69422d417f6b87049ea14"
+      }
+    },
+    {
+      "name": "@unisane/framework-ops",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-Jueck3mi+OtSplgb9016hO8xGjtUtqXTmug9uVysnbPQG+062qcxhxGR+4s/eXBYRTSzzlyh4tvZuVqnKVIRnw==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.1",
+      "tarIntegrity": "sha512-DKFioJQNQIKQTeWr/cj0Q//hZ+FnZ/s4UuVKQ3IBM35f2bVrubtedw6rX919cipt/0srOwx4OXR/w2cP5mvlAg=="
+    },
+    {
+      "name": "@unisane/growth",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-OA3rLNsvIUFQCc3Rpt7uKjRq4hnPnGCaaIcdRNPLyhCPv+v/0KG4EZdqK12P9LoYQiOL+bH33Yo8W4920u90qQ==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-IZeXMzCWpic9J0bVp1VgyWOUrEmdiezq7FiMWeK9rb8/BDZcge6IAkv8xRuRoXnKesZ32G1Oknu4A0zOUi1MDA==",
+      "seals": {
+        "package/pack.manifest.json": "44b83ce02ea787ea4542c7819fb70a3ec03509a298b600aeffb39c17603e1177"
+      }
+    },
+    {
+      "name": "@unisane/ops-engine",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-dxKbtv/b5yH6eyCiQDnQmfe2juQvZyK7PvUSlGQuHRUnRRJHMEuf9MkEWTRUT7lhsKe+u47DfCuUiWB4WarYtQ==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-9Elw1G32yj1zwf2JvGO0Nt1OiD68XQ0a2rGEcDhnqpcxe0cZPxgY/84vNgtjCZhhfIzeQPdTZwP9ldDCv1Tyxg=="
+    },
+    {
+      "name": "@unisane/ops-mcp",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-GLMEWZ8wdGWSWt1OcKQjxr6RFhuslNhdt82XSv9H0jBBLuOqMC2K/J/xVrLF18aUgy2q1zqh07S7zoE23L+Abg==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-0xKEgRQbpyGvxHHggqa+49lB8sxXcCJUaBKmXUSIDejRhPX8NB0PPw+IiQni0iFR1wlCM84f4zakNNUbxBDCVg=="
+    },
+    {
+      "name": "@unisane/provider-aws",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-tLq14suDuB7Cj4A6bS3ArZbIgHTMzEfXM1z8KMh6k6eFMcyEGTN6P3BQiAyLji/OVlP8FYcT0U8nksqxPV2SvA==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-OGr0Me0UJ8qHLq5VV3AJCuEYuQyOduI96X35mcKgE5ntwnQ55cenQbrOn7weTCkZ/XH1SPpGKroc10MMm3VhJg==",
+      "seals": {
+        "package/pack.manifest.json": "29bd6ed58a39b866dec50eb0d5afbb0ba0f15b08f2381d58f1cfd3458ee14902"
+      }
+    },
+    {
+      "name": "@unisane/provider-cloudflare",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-BvyEgmqC9Q6uXx482DEORAdMa3WiatRHYGeyB1ekaHlHZje64SJRvzRyoPuiS0yjgXYLJjhISaiBtwmZC3eIbw==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-uH/MyNt/xMdDrPRNjc8zMVV0ygLblvAXfULKxVu+5g3M7DsVNceXYNIh/sXxe7iIeU3vUYTq+Q9S5sZ6HkjYQg==",
+      "seals": {
+        "package/pack.manifest.json": "c1dc0b4f47b8dbf2fdd7a995e4f40cdd237040b33357fa02dc15699a9d97e2a6"
+      }
+    },
+    {
+      "name": "@unisane/provider-google",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-I8PpszXmaj+T+LLG2PvCEkLOS864BfrMLPdaV3naNxQtCLjioCRxEgfzSFmCppHvW1J1yM+OmdX21CxDjRiMfQ==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-Ovu8G29OFLk0g5k49fVfmfpYRhXdn4ytDtnAPKhMw5DN5U+wwpiJ8Y3uNUf1R2B2x121UdmtPELlKzzzg4AvGQ==",
+      "seals": {
+        "package/pack.manifest.json": "925ddfc7e555ac0890f5a1e6bab53702123b768dcc7bcd9762ba38814c2d4d0d"
+      }
+    },
+    {
+      "name": "@unisane/provider-meta",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-Kb/Geb8bOvTjWQhfqu+gs7bjIIhLeGI+VU99YmfVVBd3p3Cl1Vo6XVTabGF9nmtWqKSELn7l7ztHVufXBK1VEg==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-v5IWHlVI4+2xgPkFsCQ73mysD6M1+RsA6IFr/TxGXzMEHoRN27zCdgnCAvACrCNDt94Yu9ayWPRE7u4IbuNu1g==",
+      "seals": {
+        "package/pack.manifest.json": "276347fe4bdf24d643b76fe8dee7a9d943898ef2b5304e594b89a7861ee2218f"
+      }
+    },
+    {
+      "name": "@unisane/ops",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-/EdeCxSm8V6rRBN688nzsw7pXRlFDtvOobrQHwrTIgwOQodJn+fW1zARAZXd8tsQnTm75d+ie900cQz+T5Lx5A==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-Qa5qVgKT26aLzRVm7+YCLpCaVKoAGHoAVn5iVCnJG/tC2HN/o9aCbqsL22tPuYhmxcPrKERh1T+kWNkZOqbRVQ==",
+      "seals": {
+        "package/core.manifest.json": "942476e79255a589dff8639f90cc2507c8fcca2b7e0d0cabb65a8f480a35583a"
+      }
+    },
+    {
+      "name": "@unisane/web-runtime",
+      "sourceVersion": "0.1.0-next.20260913.1",
+      "sourceIntegrity": "sha512-KMNNdT8vjUn1GuGW/Enfg7InDZzkjIg4Tfyyv9HsrxdAhTYZtI9LHXuP+lS8XTViyycWFcUJHNDoMGxDuPjNSQ==",
+      "sourceCommit": "6612b188390f23792fc9e7d5ab39245d5cb89c6e",
+      "latest": "0.1.0-next.20260910.2",
+      "tarIntegrity": "sha512-N5JVyyw2DhVCwI4p3HrHVG4NXL9yM14xJ2nEQ/Y0SuNAWbzu4IDZWysx+dCDBcIDT5T0fe4z68RvpDLPANbIWg=="
+    }
+  ]
+}

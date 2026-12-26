@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Enter publish-private-next
+        description: Enter publish-pilot-20261226 for the stable pilot. Otherwise, Enter publish-private-next
         required: true
         type: string
 permissions:
@@ -73,3 +73,25 @@ jobs:
           include-hidden-files: true
           retention-days: 30
           overwrite: true
+
+  stable-pilot:
+    if: github.ref == 'refs/heads/main' && github.actor_id == '67230713' && github.triggering_actor == 'Croodo' && github.repository == 'unisanetech/unisane-ops' && inputs.confirmation == 'publish-pilot-20261226'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - name: Install the trusted publishing CLI
+        working-directory: ${{ runner.temp }}
+        run: npm install --global npm@11.15.0 --ignore-scripts --registry=https://registry.npmjs.org/
+      - name: Verify and promote the reviewed archives under pilot
+        run: python3 .github/pilot.py
