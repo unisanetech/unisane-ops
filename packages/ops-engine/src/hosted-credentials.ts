@@ -7,7 +7,7 @@ const base64UrlSchema = z
   .string()
   .min(1)
   .regex(/^[A-Za-z0-9_-]+$/);
-const safeMetadataSchema = z.record(z.string().trim().min(1).max(200)).superRefine((value, ctx) => {
+const safeMetadataSchema = z.record(z.string(), z.string().trim().min(1).max(200)).superRefine((value, ctx) => {
   for (const key of Object.keys(value)) {
     if (/(?:secret|token|password|credential|api.?key|private.?key)/i.test(key)) {
       ctx.addIssue({

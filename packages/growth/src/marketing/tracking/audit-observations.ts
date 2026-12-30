@@ -57,7 +57,7 @@ const observationV1Schema = z.object({
   environment: z.string().min(1).optional(),
   outcome: z.enum(['emitted', 'suppressed', 'rejected']).default('emitted'),
   reason: z.string().min(1).optional(),
-  payload: z.record(z.unknown()).default({}),
+  payload: z.record(z.string(), z.unknown()).default({}),
   observedAt: z.string().datetime({ offset: true }).optional(),
 });
 

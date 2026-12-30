@@ -14,6 +14,7 @@ import {
   assertFrozenConsumerLock,
   assertOpsSemanticEvidence,
   assertReceiptContract,
+  assertReviewedConsumerLock,
   normalizedConsumerLockDigest,
 } from '../scripts/check-console-external-consumer.mjs';
 
@@ -90,6 +91,21 @@ test('lock requires exact registry versions and immutable integrities', () => {
       ),
     /integrity differs/u,
   );
+});
+
+test('reviewed external lock binds direct integrity and every transitive resolution', () => {
+  const lock = readFileSync(join(root, 'tools/repository/console-consumer-lock.yaml'), 'utf8');
+  assert.equal(
+    assertReviewedConsumerLock(lock, policy),
+    policy.cleanExternalConsumer.receipt.normalizedLockSha256,
+  );
+  const direct = lock.replace(artifacts['@unisane/ui'].registryIntegrity, 'sha512-drift');
+  assert.throws(
+    () => assertReviewedConsumerLock(direct, policy),
+    /integrity differs/u,
+  );
+  const transitive = lock.replace(/(resolution: \{integrity: sha512-)[^}]+/u, '$1drift');
+  assert.throws(() => assertReviewedConsumerLock(transitive, policy), /expected=.*observed=/u);
 });
 
 test('lock rejects every local, sibling, copied-source, alias, and Git fallback class', () => {

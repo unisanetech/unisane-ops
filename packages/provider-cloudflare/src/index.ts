@@ -140,7 +140,7 @@ const cloudflareWorkerCronResultSchema = z.union([
 
 const cloudflareWorkerSettingsWireSchema = z
   .object({
-    bindings: z.array(z.record(z.unknown())).optional(),
+    bindings: z.array(z.record(z.string(), z.unknown())).optional(),
   })
   .passthrough();
 
@@ -551,7 +551,7 @@ export class FetchCloudflareProvider
   ): Promise<{ id: string | null }> {
     await this.request(
       `/accounts/${accountId}/workers/scripts/${scriptName}/secrets`,
-      z.record(z.unknown()),
+      z.record(z.string(), z.unknown()),
       {
         method: 'PUT',
         body: JSON.stringify({ name: secret.name, text: secret.text, type: 'secret_text' }),
@@ -593,7 +593,7 @@ export class FetchCloudflareProvider
       ...(policy?.maxRetries !== undefined ? { max_retries: policy.maxRetries } : {}),
       ...(policy?.maxConcurrency !== undefined ? { max_concurrency: policy.maxConcurrency } : {}),
     };
-    const response = await this.request(current ? `${path}/${current.consumer_id}` : path, z.record(z.unknown()), {
+    const response = await this.request(current ? `${path}/${current.consumer_id}` : path, z.record(z.string(), z.unknown()), {
       method: current ? 'PUT' : 'POST',
       body: JSON.stringify({
         type: 'worker', script_name: scriptName,

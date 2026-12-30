@@ -107,14 +107,14 @@ const connectionsSchema = z
     stableIdSchema,
     z.union([unisaneOpsCloudflareConnectionSchema, unisaneOpsManagedConnectionSchema]),
   )
-  .default({});
+  .prefault({});
 const targetsSchema = z.record(stableIdSchema, unisaneOpsCloudflareTargetSchema).default({});
 const capabilitiesSchema = z
   .object({
     [growthConfigContribution.namespace]: growthConfigContribution.schema.optional(),
   })
   .strict()
-  .default({});
+  .prefault({});
 
 function validateConfigRelations(
   config: {
@@ -221,7 +221,7 @@ export const unisaneProjectConfigSchema = z
         execution: executionSchema,
       })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict()
   .superRefine((config, context) => {

@@ -71,7 +71,7 @@ const appEnvironmentSchema = appSchema.omit({ environment: true });
 const appEntrySchema = z.union([
   appSchema,
   z.object({
-    environments: z.record(appEnvironmentSchema),
+    environments: z.record(z.string(), appEnvironmentSchema),
   }),
 ]);
 
@@ -157,7 +157,7 @@ const awsOpsConfigSchema = z
   .object({
     defaults: z
       .object({
-        tags: z.record(z.string()).optional(),
+        tags: z.record(z.string(), z.string()).optional(),
         publicAssetCache: z
           .object({
             strategy: z.string().optional(),
@@ -171,14 +171,14 @@ const awsOpsConfigSchema = z
           .optional(),
       })
       .optional(),
-    accounts: z.record(accountSchema),
-    environments: z.record(environmentSchema),
-    buckets: z.record(bucketSchema).optional(),
-    cdn: z.record(cdnSchema).optional(),
-    apps: z.record(appEntrySchema).optional(),
-    mailIdentities: z.record(mailIdentitySchema).optional(),
-    certificates: z.record(certificateSchema).optional(),
-    dnsZones: z.record(dnsZoneSchema).optional(),
+    accounts: z.record(z.string(), accountSchema),
+    environments: z.record(z.string(), environmentSchema),
+    buckets: z.record(z.string(), bucketSchema).optional(),
+    cdn: z.record(z.string(), cdnSchema).optional(),
+    apps: z.record(z.string(), appEntrySchema).optional(),
+    mailIdentities: z.record(z.string(), mailIdentitySchema).optional(),
+    certificates: z.record(z.string(), certificateSchema).optional(),
+    dnsZones: z.record(z.string(), dnsZoneSchema).optional(),
   })
   .superRefine((config, ctx) => {
     for (const [environmentKey, environment] of Object.entries(config.environments)) {

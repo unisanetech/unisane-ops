@@ -156,22 +156,24 @@ export function buildMetaConnectionReadiness(
   const status = projectMetaConnectionStatus(connection);
   const assessment = assessMarketingMetaConnection(status);
   const observedAt = connection.lastVerifiedAt ?? connection.updatedAt;
-  const credentialReady = connection.credential.state === 'active';
+  // An active observation can expire between host refreshes.
+  const credentialState =
+    assessment.state === 'credential-expired' ? 'expired' : connection.credential.state;
+  const credentialReady = credentialState === 'active';
   const findings: Array<Record<string, unknown>> = [
     defineMetaReadinessFinding({
       schemaVersion: 1,
       code: credentialReady
         ? 'meta.connection.ready'
-        : `meta.connection.${connection.credential.state}`,
+        : `meta.connection.${credentialState}`,
       dimension: 'connection',
-      state:
-        connection.credential.state === 'active'
-          ? 'ready'
-          : connection.credential.state === 'expired'
-            ? 'expired-access'
-            : connection.credential.state === 'revoked'
-              ? 'permission-blocked'
-              : 'not-connected',
+      state: credentialReady
+        ? 'ready'
+        : credentialState === 'expired'
+          ? 'expired-access'
+          : credentialState === 'revoked'
+            ? 'permission-blocked'
+            : 'not-connected',
       severity: credentialReady ? 'info' : 'error',
       projectId: connection.projectId,
       environmentId: connection.environmentId,
@@ -187,7 +189,7 @@ export function buildMetaConnectionReadiness(
           source: connection.connectionId,
           observedAt,
           freshness: connection.lastVerifiedAt ? 'fresh' : 'unknown',
-          summary: `Credential state is ${connection.credential.state}; secret custody remains inside the host.`,
+          summary: `Credential state is ${credentialState}; secret custody remains inside the host.`,
         },
       ],
       ...(!credentialReady

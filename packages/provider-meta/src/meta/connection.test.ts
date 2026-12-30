@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildMetaConnectionReadiness,
   createMetaConnectionRecord,
@@ -83,6 +83,16 @@ function connection(): MetaConnectionRecord {
   });
 }
 
+function readinessAt(timestamp: string) {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(timestamp));
+    return buildMetaConnectionReadiness(connection());
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 describe('Meta connection record lifecycle', () => {
   it('binds safe host metadata without accepting or persisting token material', () => {
     const record = connection();
@@ -135,7 +145,7 @@ describe('Meta connection record lifecycle', () => {
   });
 
   it('projects offline readiness without exposing the host secret reference', () => {
-    const findings = buildMetaConnectionReadiness(connection());
+    const findings = readinessAt('2026-10-01T23:59:59.999Z');
     expect(findings).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: 'meta.connection.ready', state: 'ready' }),
@@ -151,6 +161,22 @@ describe('Meta connection record lifecycle', () => {
     );
     expect(JSON.stringify(findings)).not.toMatch(
       /meta-primary-graph|secretReference|credentialId/i,
+    );
+  });
+
+  it('blocks offline readiness at expiry even before the next host refresh', () => {
+    const findings = readinessAt('2026-10-02T00:00:00.000Z');
+    expect(findings).toEqual([
+      expect.objectContaining({
+        code: 'meta.connection.expired',
+        state: 'expired-access',
+        severity: 'error',
+        blocking: true,
+        nextAction: expect.objectContaining({ id: 'meta.connection.reconnect' }),
+      }),
+    ]);
+    expect(JSON.stringify(findings)).not.toMatch(
+      /meta-primary-graph|secretReference|credentialId|credential state is active/i,
     );
   });
 

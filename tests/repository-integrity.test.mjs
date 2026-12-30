@@ -77,6 +77,16 @@ test('tracked clean shape satisfies the permanent standalone integrity contract'
   assert.match(result.stdout, /0 external blockers, and 2 exact admitted released edges/);
 });
 
+test('linked worktrees share the ordinary source digest and detect source changes', () => {
+  withFixture((fixtureRoot) => {
+    writeFileSync(join(fixtureRoot, '.git'), 'gitdir: ../.git/worktrees/sample\n');
+    const result = runGuard(fixtureRoot);
+    assert.equal(result.status, 0, result.stderr);
+    appendFileSync(join(fixtureRoot, '.gitignore'), '\nfixture-only-drift/\n');
+    assertGuardFails(runGuard(fixtureRoot), /is missing or stale/);
+  });
+});
+
 test('generated output allowlist and source drift fail closed', () => {
   withFixture((fixtureRoot) => {
     const unexpected = join(fixtureRoot, 'docs/reference/generated/repository/unowned.json');

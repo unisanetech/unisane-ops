@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createDefaultWebTrackingConsentState } from '../consent';
 import { buildGtmBootstrapScript, buildGtmScriptUrl, createBrowserGtmTransport } from '../next/gtm';
 
 describe('gtm helpers', () => {
@@ -43,17 +44,28 @@ describe('gtm helpers', () => {
     expect(script).not.toContain('</script>');
     expect(script).toContain('GTM-TEST\\u003c/script\\u003e');
   });
+
   it('uses the Google command queue contract for consent and identity retrieval', () => {
     const browser: { dataLayer: unknown[]; gtag?: (...args: unknown[]) => void } = { dataLayer: [] };
     vi.stubGlobal('window', browser);
     try {
-      createBrowserGtmTransport({ gtm: { containerId: 'GTM-TEST' } }).setConsent!('update', { analyticsStorage: 'granted' } as never);
+      const tracking = createBrowserGtmTransport({ gtm: { containerId: 'GTM-TEST' } });
+      tracking.setConsent!('update', createDefaultWebTrackingConsentState());
       const command = browser.dataLayer[0] as IArguments;
       expect(Object.prototype.toString.call(command)).toBe('[object Arguments]');
-      expect(Array.from(command).slice(0, 2)).toEqual(['consent', 'update']);
-      const callback = vi.fn(); browser.gtag!('get', 'G-TEST', 'client_id', callback);
-      expect(Array.from(browser.dataLayer[1] as IArguments)).toEqual(['get', 'G-TEST', 'client_id', callback]);
-    } finally { vi.unstubAllGlobals(); }
-  });
+      expect(Array.from(command)).toEqual([
+        'consent',
+        'update',
+        expect.objectContaining({ analytics_storage: 'granted', ad_storage: 'denied' }),
+      ]);
 
+      const callback = vi.fn();
+      browser.gtag!('get', 'G-TEST', 'client_id', callback);
+      const identity = browser.dataLayer[1] as IArguments;
+      expect(Object.prototype.toString.call(identity)).toBe('[object Arguments]');
+      expect(Array.from(identity)).toEqual(['get', 'G-TEST', 'client_id', callback]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

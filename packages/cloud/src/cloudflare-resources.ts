@@ -53,7 +53,7 @@ export const cloudflareWorkerConfigSchema = z
       .strict()
       .default({ producers: [], consumers: [] }),
     crons: z.array(nonEmpty).default([]),
-    vars: z.record(z.string()).default({}),
+    vars: z.record(z.string(), z.string()).default({}),
     secrets: z.array(nonEmpty).default([]),
   })
   .strict();
@@ -281,8 +281,8 @@ export const cloudflareWorkerPlanOperationSchema = z
     workerName: nonEmpty,
     check: nonEmpty,
     message: nonEmpty,
-    current: z.record(z.unknown()).nullable(),
-    desired: z.record(z.unknown()).nullable(),
+    current: z.record(z.string(), z.unknown()).nullable(),
+    desired: z.record(z.string(), z.unknown()).nullable(),
   })
   .strict();
 export type CloudflareWorkerPlanOperation = z.infer<typeof cloudflareWorkerPlanOperationSchema>;

@@ -234,10 +234,10 @@ export const marketingTrackingObservationSchema = z
     outcome: marketingTrackingObservationOutcomeSchema,
     attempt: z.number().int().min(1).max(10_000).default(1),
     consent: marketingTrackingConsentEvidenceSchema,
-    parameterEvidence: parameterEvidenceRecordSchema.default({}),
+    parameterEvidence: parameterEvidenceRecordSchema.prefault({}),
     commerce: marketingTrackingCommerceEvidenceSchema,
-    customerFields: marketingTrackingCustomerFieldEvidenceSchema.default({}),
-    transportFields: marketingTrackingTransportFieldEvidenceSchema.default({}),
+    customerFields: marketingTrackingCustomerFieldEvidenceSchema.prefault({}),
+    transportFields: marketingTrackingTransportFieldEvidenceSchema.prefault({}),
     capture: marketingTrackingCaptureEvidenceSchema,
     providerReference: marketingTrackingProviderReferenceSchema.optional(),
     diagnostics: marketingTrackingDiagnosticEvidenceSchema.optional(),
@@ -275,7 +275,7 @@ export const marketingTrackingObservationArtifactSchema = z
     projectId: boundedCodeSchema,
     environment: boundedCodeSchema,
     capturedAt: z.string().datetime({ offset: true }),
-    windows: marketingTrackingObservationWindowsSchema.default({}),
+    windows: marketingTrackingObservationWindowsSchema.prefault({}),
     observations: z.array(marketingTrackingObservationSchema).max(10_000),
   })
   .strict()

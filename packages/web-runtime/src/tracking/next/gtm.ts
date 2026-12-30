@@ -32,8 +32,8 @@ function ensureGtag(windowObject: BrowserWindowLike, dataLayerName: string): voi
     return;
   }
 
-  windowObject.gtag = function gtag(..._args: unknown[]) {
-    // Google commands use an Arguments object, distinct from event-object data layer messages.
+  windowObject.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params -- Google commands require the native Arguments object.
     ensureDataLayer(windowObject, dataLayerName).push(arguments);
   };
 }

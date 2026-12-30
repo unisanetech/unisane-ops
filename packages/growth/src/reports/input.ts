@@ -1,7 +1,6 @@
 import { z } from 'zod/v4';
 
-// The portable input uses Zod 4 so MCP can advertise its generated JSON schema.
-// Engine/host adapters delegate validation here while their existing contracts use Zod 3.
+// The engine and host validate the same input that MCP advertises as JSON Schema.
 export const growthReportTypes = ['account', 'campaign', 'adSet', 'ad'] as const;
 export const growthReportReadInputSchema = z
   .object({

@@ -43,7 +43,7 @@ export const seoResearchConfigSchema = z.object({
           freshnessHours: z.number().int().positive().default(24),
           discoverSitemaps: z.boolean().default(true),
         })
-        .default({}),
+        .prefault({}),
     })
     .optional(),
   sources: z
@@ -54,53 +54,53 @@ export const seoResearchConfigSchema = z.object({
       competitors: z.boolean().default(true),
       manualSeeds: z.boolean().default(true),
     })
-    .default({}),
+    .prefault({}),
   providers: z
     .object({
       googleAds: z
         .object({
           enabled: z.boolean().default(false),
         })
-        .default({}),
+        .prefault({}),
       ga4: z
         .object({
           enabled: z.boolean().default(false),
           property: z.string().trim().min(1).optional(),
         })
-        .default({}),
+        .prefault({}),
       searchConsole: z
         .object({
           enabled: z.boolean().default(false),
           property: z.string().trim().min(1).optional(),
         })
-        .default({}),
+        .prefault({}),
       trends: z
         .object({
           enabled: z.boolean().default(false),
           mode: z.enum(['csv-import', 'api-alpha']).default('csv-import'),
         })
-        .default({}),
+        .prefault({}),
       csvImport: z
         .object({
           enabled: z.boolean().default(true),
         })
-        .default({}),
+        .prefault({}),
     })
-    .default({}),
+    .prefault({}),
   opportunities: z
     .object({
       basePath: z.string().min(1).default('seo-pages'),
       ctaLabel: z.string().min(1).default('Get started'),
       ctaTarget: z.string().min(1).default('/'),
     })
-    .default({}),
+    .prefault({}),
   internalLinks: z
     .object({
       hubLabel: z.string().min(1).optional(),
       maxRelated: z.number().int().nonnegative().default(3),
       includeConversionLinks: z.boolean().default(false),
     })
-    .default({}),
+    .prefault({}),
   scoring: z
     .object({
       productFitWeight: z.number().min(0).max(1).default(0.35),
@@ -108,7 +108,7 @@ export const seoResearchConfigSchema = z.object({
       conversionFitWeight: z.number().min(0).max(1).default(0.2),
       contentFeasibilityWeight: z.number().min(0).max(1).default(0.2),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export type SeoResearchConfig = z.infer<typeof seoResearchConfigSchema>;

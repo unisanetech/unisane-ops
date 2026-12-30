@@ -64,7 +64,7 @@ export const marketingEventProviderMappingsSchema = z
     gtm: marketingGtmEventMappingSchema.optional(),
     internalAnalytics: marketingInternalAnalyticsMappingSchema.optional(),
   })
-  .default({});
+  .prefault({});
 
 export const marketingEventEmitterExpectationsSchema = z
   .object({
@@ -72,7 +72,7 @@ export const marketingEventEmitterExpectationsSchema = z
     server: z.array(z.string().min(1)).min(1).optional(),
   })
   .strict()
-  .default({});
+  .prefault({});
 
 const marketingEventFields = {
   id: z.string().min(1),
@@ -82,7 +82,7 @@ const marketingEventFields = {
   description: z.string().min(1).optional(),
   requiredProperties: z.array(marketingEventPropertySchema).default([]),
   optionalProperties: z.array(marketingEventPropertySchema).default([]),
-  consent: marketingConsentRequirementSchema.default({}),
+  consent: marketingConsentRequirementSchema.prefault({}),
   attributionFields: z.array(z.string().min(1)).default([]),
   eventIdRule: z.string().min(1),
   transactionIdRule: z.string().min(1).optional(),

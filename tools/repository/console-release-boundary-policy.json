@@ -147,7 +147,7 @@
       }
     },
     "receipt": {
-      "normalizedLockSha256": "95f42b4e35576193333d5cc82afcdfbf58834ff6d914eb412c76a24b92fc5965",
+      "normalizedLockSha256": "e83508ec100c46cf576934035d54fa2c62cc8eec6a49d81e85370807c2d4bb53",
       "reactVersion": "19.2.3",
       "reactDomVersion": "19.2.3",
       "runtimeModuleCount": 22,

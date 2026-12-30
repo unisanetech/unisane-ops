@@ -83,7 +83,7 @@ export const marketingReportMetricsSchema = z
     keyEvents: z.number().nonnegative().optional(),
     purchases: z.number().nonnegative().optional(),
   })
-  .default({});
+  .prefault({});
 
 export const marketingReportWindowSchema = z.object({
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

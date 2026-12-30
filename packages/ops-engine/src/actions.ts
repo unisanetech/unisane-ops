@@ -63,8 +63,8 @@ export class OpsActionExecutionError extends Error {
 }
 
 export interface OpsReadActionDefinition<
-  TInputSchema extends z.ZodTypeAny = z.ZodTypeAny,
-  TOutputSchema extends z.ZodTypeAny = z.ZodTypeAny,
+  TInputSchema extends z.ZodType = z.ZodType,
+  TOutputSchema extends z.ZodType = z.ZodType,
 > {
   readonly id: string;
   readonly schemaVersion: number;
@@ -78,12 +78,12 @@ export interface OpsReadActionDefinition<
 }
 
 export interface OpsMutationActionDefinition<
-  TPlanInputSchema extends z.ZodTypeAny = z.ZodTypeAny,
-  TPlanOutputSchema extends z.ZodTypeAny = z.ZodTypeAny,
-  TApplyInputSchema extends z.ZodTypeAny = z.ZodTypeAny,
-  TApplyOutputSchema extends z.ZodTypeAny = z.ZodTypeAny,
-  TVerifyInputSchema extends z.ZodTypeAny = z.ZodTypeAny,
-  TVerifyOutputSchema extends z.ZodTypeAny = z.ZodTypeAny,
+  TPlanInputSchema extends z.ZodType = z.ZodType,
+  TPlanOutputSchema extends z.ZodType = z.ZodType,
+  TApplyInputSchema extends z.ZodType = z.ZodType,
+  TApplyOutputSchema extends z.ZodType = z.ZodType,
+  TVerifyInputSchema extends z.ZodType = z.ZodType,
+  TVerifyOutputSchema extends z.ZodType = z.ZodType,
 > {
   readonly id: string;
   readonly schemaVersion: number;
@@ -112,8 +112,8 @@ export interface OpsMutationActionDefinition<
 }
 
 export function defineOpsReadAction<
-  TInputSchema extends z.ZodTypeAny,
-  TOutputSchema extends z.ZodTypeAny,
+  TInputSchema extends z.ZodType,
+  TOutputSchema extends z.ZodType,
 >(
   definition: OpsReadActionDefinition<TInputSchema, TOutputSchema>,
 ): OpsReadActionDefinition<TInputSchema, TOutputSchema> {
@@ -123,12 +123,12 @@ export function defineOpsReadAction<
 }
 
 export function defineOpsMutationAction<
-  TPlanInputSchema extends z.ZodTypeAny,
-  TPlanOutputSchema extends z.ZodTypeAny,
-  TApplyInputSchema extends z.ZodTypeAny,
-  TApplyOutputSchema extends z.ZodTypeAny,
-  TVerifyInputSchema extends z.ZodTypeAny,
-  TVerifyOutputSchema extends z.ZodTypeAny,
+  TPlanInputSchema extends z.ZodType,
+  TPlanOutputSchema extends z.ZodType,
+  TApplyInputSchema extends z.ZodType,
+  TApplyOutputSchema extends z.ZodType,
+  TVerifyInputSchema extends z.ZodType,
+  TVerifyOutputSchema extends z.ZodType,
 >(
   definition: OpsMutationActionDefinition<
     TPlanInputSchema,

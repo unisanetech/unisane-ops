@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -82,13 +83,27 @@ function prepare() {
 
 function consumer() {
   const receipt = read(join(output, 'receipt.json'));
+  assert.deepEqual(
+    receipt.packages.map((entry) => entry.name).sort(),
+    [...policy.acceptedPrivatePackages].sort(),
+  );
   const directory = mkdtempSync(join(tmpdir(), 'ops-private-consumer-'));
   try {
     const dependencies = Object.fromEntries(
-      receipt.packages.map((entry) => {
-        const path = join(output, entry.archive);
-        assert.equal(hash(path), entry.integrity);
-        return [entry.name, `file:${path}`];
+      receipt.packages.map((entry, index) => {
+        assert.equal(entry.version, version);
+        assert.equal(entry.archive, `${entry.name.replace('@unisane/', 'unisane-')}-${version}.tgz`);
+        const archive = join(output, entry.archive);
+        assert.equal(hash(archive), entry.integrity);
+        // pnpm includes file coordinates in store names. Keep the source checkout path out of them.
+        const localArchive = `candidate-${index}.tgz`;
+        const copy = join(directory, localArchive);
+        copyFileSync(archive, copy);
+        assert.equal(hash(copy), entry.integrity);
+        const packed = JSON.parse(run('tar', ['-xOf', copy, 'package/package.json']));
+        assert.equal(packed.name, entry.name);
+        assert.equal(packed.version, entry.version);
+        return [entry.name, `file:./${localArchive}`];
       }),
     );
     write(join(directory, 'package.json'), {
@@ -102,6 +117,11 @@ function consumer() {
       'registry=https://registry.npmjs.org/\nauto-install-peers=false\n',
     );
     run('pnpm', ['install', '--ignore-scripts'], directory);
+    for (const entry of receipt.packages) {
+      const installed = read(join(directory, 'node_modules', entry.name, 'package.json'));
+      assert.equal(installed.name, entry.name);
+      assert.equal(installed.version, entry.version);
+    }
     run(
       'node',
       [

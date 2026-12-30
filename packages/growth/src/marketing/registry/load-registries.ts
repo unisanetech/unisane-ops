@@ -57,7 +57,7 @@ async function readArtifactValue(resolvedPath: string): Promise<unknown> {
 async function loadArtifact<T>(
   cwd: string,
   relativePath: string,
-  schema: z.ZodTypeAny,
+  schema: z.ZodType<T>,
   missingCode: string,
   retiredVersionCode?: string,
 ): Promise<LoadedMarketingArtifact<T>> {
@@ -82,7 +82,7 @@ async function loadArtifact<T>(
   }
   return {
     path: resolvedPath,
-    value: schema.parse(value) as T,
+    value: schema.parse(value),
   };
 }
 

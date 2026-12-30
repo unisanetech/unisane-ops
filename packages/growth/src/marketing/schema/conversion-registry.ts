@@ -38,7 +38,7 @@ export const marketingConversionProviderMappingsSchema = z
       })
       .optional(),
   })
-  .default({});
+  .prefault({});
 
 export const marketingConversionSchema = z.object({
   id: z.string().min(1),

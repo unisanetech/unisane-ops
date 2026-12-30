@@ -126,7 +126,7 @@ export const marketingGoogleAdsSearchBuildoutSchema = z.object({
       callouts: z.array(z.string().min(1).max(25)).default([]),
       structuredSnippets: z.array(marketingGoogleAdsStructuredSnippetBuildoutSchema).default([]),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export const marketingMetaAdsPlacementTargetingSchema = z.object({

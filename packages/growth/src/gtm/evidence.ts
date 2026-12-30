@@ -16,13 +16,13 @@ export const googleTagManagerPreviewEvidenceSchema = target.extend({
   workspacePath: z.string().min(1),
   previewedAt: z.string().datetime(),
   contentDigest: z.string().regex(/^[a-f0-9]{64}$/),
-  containerVersion: z.record(z.unknown()),
+  containerVersion: z.record(z.string(), z.unknown()),
 });
 export const googleTagManagerVersionEvidenceSchema = target.extend({
   versionId: id,
   versionPath: z.string().min(1),
   versionedAt: z.string().datetime(),
-  containerVersion: z.record(z.unknown()),
+  containerVersion: z.record(z.string(), z.unknown()),
 });
 export function googleTagManagerVersionContentDigest(version: GoogleTagManagerJsonObject): string {
   const keys = [

@@ -74,7 +74,7 @@ const growthManifestLocationsSchema = z
     policy: projectRelativePathSchema.optional(),
   })
   .strict()
-  .default({});
+  .prefault({});
 
 const growthRuntimeSchema = z
   .object({

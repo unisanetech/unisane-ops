@@ -30,7 +30,7 @@ export const marketingProviderSchema = z.object({
       finalUrlSuffix: z.string().min(1).optional(),
       trackingUrlTemplate: z.string().min(1).optional(),
     })
-    .default({}),
+    .prefault({}),
   pixelIdEnv: z.string().min(1).optional(),
   datasetIdEnv: z.string().min(1).optional(),
   pageIdEnv: z.string().min(1).optional(),
@@ -45,7 +45,7 @@ export const marketingAttributionStoreSchema = z
     freshnessWarningDays: z.number().int().positive().default(7),
     setupCommand: z.string().min(1).optional(),
   })
-  .default({});
+  .prefault({});
 
 export const marketingPathsSchema = z
   .object({
@@ -60,23 +60,23 @@ export const marketingPathsSchema = z
     marketingRoot: z.string().min(1).default('docs/marketing'),
     analyticsRoot: z.string().min(1).default('docs/analytics'),
   })
-  .default({});
+  .prefault({});
 
 export const marketingExecutionContextSchema = z.object({
   version: z.literal(1),
   platformId: z.string().min(1),
   appId: z.string().min(1),
   defaultEnvironment: z.string().min(1).default('production'),
-  environments: z.record(marketingEnvironmentSchema).default({}),
+  environments: z.record(z.string(), marketingEnvironmentSchema).default({}),
   paths: marketingPathsSchema,
   providers: z
     .object({
-      googleAds: marketingProviderSchema.default({}),
-      metaAds: marketingProviderSchema.default({}),
-      ga4: marketingProviderSchema.default({}),
-      searchConsole: marketingProviderSchema.default({}),
+      googleAds: marketingProviderSchema.prefault({}),
+      metaAds: marketingProviderSchema.prefault({}),
+      ga4: marketingProviderSchema.prefault({}),
+      searchConsole: marketingProviderSchema.prefault({}),
     })
-    .default({}),
+    .prefault({}),
   attributionStore: marketingAttributionStoreSchema,
   requiredEnv: z.array(marketingEnvRefSchema).default([]),
 });

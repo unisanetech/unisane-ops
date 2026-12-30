@@ -20,6 +20,7 @@ appliesTo:
     - tests/console-external-consumer.test.mjs
     - tests/console-release-boundary.test.mjs
     - tools/repository/console-release-boundary-policy.json
+    - tools/repository/console-consumer-lock.yaml
     - tools/skopos/actions/console-release-boundary-check.yaml
     - tools/skopos/guards/console-release-boundary-check.yaml
   phases:

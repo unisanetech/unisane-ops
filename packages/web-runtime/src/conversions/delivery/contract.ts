@@ -51,8 +51,8 @@ export const webConversionDeliverySchema = z
           .string()
           .regex(/^[A-Z]{3}$/)
           .optional(),
-        items: z.array(z.record(z.unknown())).optional(),
-        properties: z.record(z.union([scalar, z.array(scalar)])).optional(),
+        items: z.array(z.record(z.string(), z.unknown())).optional(),
+        properties: z.record(z.string(), z.union([scalar, z.array(scalar)])).optional(),
         customer: customer.optional(),
         analytics: z.object({
           clientId: z.string().regex(/^\d{1,20}\.\d{1,20}$/),

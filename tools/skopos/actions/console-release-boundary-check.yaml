@@ -22,6 +22,7 @@ inputs:
   - tests/console-external-consumer.test.mjs
   - tests/console-release-boundary.test.mjs
   - tools/repository/console-release-boundary-policy.json
+  - tools/repository/console-consumer-lock.yaml
 outputs: []
 affects:
   - apps/console/dist

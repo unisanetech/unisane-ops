@@ -1,23 +1,22 @@
 import { z } from 'zod';
-import { z as portable } from 'zod/v4';
 import { growthReportBindingSchema, growthReportReadOutputSchema } from './contracts.js';
 import { growthReportTypes } from './input.js';
 
-export const growthReportHistoryInputSchema = portable
+export const growthReportHistoryInputSchema = z
   .object({
-    limit: portable.number().int().min(1).max(50).default(20),
-    evidenceId: portable
+    limit: z.number().int().min(1).max(50).default(20),
+    evidenceId: z
       .string()
       .regex(/^[a-f0-9]{64}$/)
       .optional(),
-    reportType: portable.enum(growthReportTypes).optional(),
+    reportType: z.enum(growthReportTypes).optional(),
   })
   .strict();
-export const growthReportHistoryInputJsonSchema = portable.toJSONSchema(
+export const growthReportHistoryInputJsonSchema = z.toJSONSchema(
   growthReportHistoryInputSchema,
   { io: 'input' },
 );
-export type GrowthReportHistoryInput = portable.input<typeof growthReportHistoryInputSchema>;
+export type GrowthReportHistoryInput = z.input<typeof growthReportHistoryInputSchema>;
 export const growthReportEvidenceSchema = z
   .object({
     schemaVersion: z.literal(1),

@@ -163,6 +163,17 @@ export function normalizedConsumerLockDigest(lock, artifacts) {
   return createHash('sha256').update(lock).digest('hex');
 }
 
+export function assertReviewedConsumerLock(lock, policy) {
+  const { artifacts, receipt } = policy.cleanExternalConsumer;
+  const digest = normalizedConsumerLockDigest(lock, artifacts);
+  if (digest !== receipt.normalizedLockSha256) {
+    throw new Error(
+      `External consumer lock differs from policy: expected=${receipt.normalizedLockSha256} observed=${digest}.`,
+    );
+  }
+  return digest;
+}
+
 export function assertExactSingletons(singletons) {
   for (const [name, paths] of Object.entries(singletons)) {
     if (paths.length === 0 || new Set(paths).size !== 1) {
@@ -359,7 +370,7 @@ function inspectInstalledPackages(fixtureRoot, profiles) {
   );
 }
 
-export function executeProof(root = opsRoot) {
+export function executeProof(root = opsRoot, { freshLock = false } = {}) {
   const policy = readJson(path.join(root, 'tools/repository/console-release-boundary-policy.json'));
   const boundary = evaluateConsoleReleaseBoundary(root, { policy });
   assertConversionReadyBoundary(boundary);
@@ -377,15 +388,23 @@ export function executeProof(root = opsRoot) {
       '--store-dir',
       storeRoot,
     ];
-    run('pnpm', [...installArgs, '--lockfile-only'], { cwd: fixtureRoot });
     const lockPath = path.join(fixtureRoot, 'pnpm-lock.yaml');
-    const artifacts = policy.cleanExternalConsumer.artifacts;
-    assertFrozenConsumerLock(readFileSync(lockPath, 'utf8'), artifacts);
+    // Keep normal CI reproducible. A refresh proves an independent resolution from the same manifest.
+    if (!freshLock) {
+      const reviewed = readFileSync(
+        path.join(root, 'tools/repository/console-consumer-lock.yaml'),
+        'utf8',
+      );
+      assertReviewedConsumerLock(reviewed, policy);
+      writeFileSync(lockPath, reviewed);
+    }
+    const resolveArgs = freshLock ? ['--lockfile-only'] : ['--lockfile-only', '--offline'];
+    run('pnpm', [...installArgs, ...resolveArgs], { cwd: fixtureRoot });
+    assertReviewedConsumerLock(readFileSync(lockPath, 'utf8'), policy);
     // Populate an empty CI store from the verified lock, then prove offline installation.
     run('pnpm', ['fetch', '--frozen-lockfile', '--store-dir', storeRoot], { cwd: fixtureRoot });
     run('pnpm', [...installArgs, '--offline', '--frozen-lockfile'], { cwd: fixtureRoot });
-    const lock = readFileSync(lockPath, 'utf8');
-    assertFrozenConsumerLock(lock, artifacts);
+    const normalizedLockSha256 = assertReviewedConsumerLock(readFileSync(lockPath, 'utf8'), policy);
     run('pnpm', ['typecheck'], { cwd: fixtureRoot });
     run('pnpm', ['build'], { cwd: fixtureRoot });
     const runtime = JSON.parse(run('node', ['runtime-check.mjs'], { cwd: fixtureRoot }).trim());
@@ -414,7 +433,7 @@ export function executeProof(root = opsRoot) {
       })),
       install: {
         mode: 'offline-frozen-exact-registry',
-        normalizedLockSha256: normalizedConsumerLockDigest(lock, artifacts),
+        normalizedLockSha256,
         installedPackages: inspectInstalledPackages(fixtureRoot, profiles),
         forbiddenFallbackCount: 0,
       },
@@ -440,7 +459,7 @@ export function executeProof(root = opsRoot) {
 }
 
 function main() {
-  const receipt = executeProof();
+  const receipt = executeProof(opsRoot, { freshLock: process.argv.includes('--fresh-lock') });
   console.log(JSON.stringify(receipt, null, 2));
 }
 
