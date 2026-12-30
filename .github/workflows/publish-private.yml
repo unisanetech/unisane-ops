@@ -1,10 +1,14 @@
-name: Publish private Ops canary
+name: Publish private Ops packages
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Enter publish-pilot-20261226 for the stable pilot. Otherwise, Enter publish-private-next
+        description: Enter publish-pilot-0.2.0 for the reviewed release or publish-private-next for a prerelease
         required: true
+        type: string
+      source_run:
+        description: Successful main CI run ID for this pilot release
+        required: false
         type: string
 permissions:
   contents: read
@@ -35,7 +39,7 @@ jobs:
           node --test packages/unisane-ops/test/package-surface.integration.test.mjs
           packages/unisane-ops/test/cli.integration.test.mjs
       - run: node --test tests/registry-publication.test.mjs
-      - run: node scripts/private-release.mjs prepare
+      - run: node scripts/private-release.mjs prepare --next-only
       - run: node scripts/private-release.mjs consumer
       - name: Preserve verified release archives
         uses: actions/upload-artifact@v4
@@ -74,12 +78,46 @@ jobs:
           retention-days: 30
           overwrite: true
 
+  select-pilot:
+    if: github.ref == 'refs/heads/main' && github.actor_id == '67230713' && github.triggering_actor == 'Croodo' && github.repository == 'unisanetech/unisane-ops' && inputs.confirmation == 'publish-pilot-0.2.0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      attempt: ${{ steps.select.outputs.attempt }}
+    steps:
+      - name: Require this exact revision and successful CI archive
+        id: select
+        uses: actions/github-script@v7
+        env:
+          SOURCE_RUN: ${{ inputs.source_run }}
+        with:
+          script: |
+            const value = process.env.SOURCE_RUN;
+            if (!/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value)))
+              throw new Error('Supply the main CI run ID');
+            const ref = { ...context.repo, run_id: Number(value) };
+            const { data: run } = await github.rest.actions.getWorkflowRun(ref);
+            if (run.event !== 'push' || run.head_branch !== 'main' ||
+                run.head_sha !== context.sha || run.path !== '.github/workflows/ci.yml' ||
+                run.conclusion !== 'success' || run.status !== 'completed' ||
+                run.head_repository?.full_name !== process.env.GITHUB_REPOSITORY)
+              throw new Error('The successful CI run must match this main commit');
+            const { data } = await github.rest.actions.listWorkflowRunArtifacts(ref);
+            const name = 'ops-verified-' + run.run_attempt;
+            if (data.artifacts.filter(a => a.name === name && !a.expired).length !== 1)
+              throw new Error('Missing verified archives for this CI attempt');
+            core.setOutput('attempt', run.run_attempt);
+
   stable-pilot:
-    if: github.ref == 'refs/heads/main' && github.actor_id == '67230713' && github.triggering_actor == 'Croodo' && github.repository == 'unisanetech/unisane-ops' && inputs.confirmation == 'publish-pilot-20261226'
+    needs: select-pilot
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: npm-release
     permissions:
+      actions: read
       contents: read
       id-token: write
     steps:
@@ -93,5 +131,23 @@ jobs:
       - name: Install the trusted publishing CLI
         working-directory: ${{ runner.temp }}
         run: npm install --global npm@11.15.0 --ignore-scripts --registry=https://registry.npmjs.org/
-      - name: Verify and promote the reviewed archives under pilot
-        run: python3 .github/pilot.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: ops-verified-${{ needs.select-pilot.outputs.attempt }}
+          path: ${{ runner.temp }}/ops-verified
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+      - name: Verify and publish only the reviewed archives under pilot
+        run: python3 -I -B .github/pilot.py
+        env:
+          OPS_SOURCE_RUN: ${{ inputs.source_run }}
+          OPS_SOURCE_ATTEMPT: ${{ needs.select-pilot.outputs.attempt }}
+          OPS_CONFIRMATION: ${{ inputs.confirmation }}
+      - name: Preserve the registry verification receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-private-pilot-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ops-verified
+          if-no-files-found: error
+          retention-days: 30

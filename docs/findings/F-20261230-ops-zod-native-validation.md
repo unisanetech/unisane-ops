@@ -84,10 +84,7 @@ The consumer hit a filesystem component length limit when pnpm encoded an
 absolute archive path in its store. It now copies each verified archive to
 a short relative name in the disposable consumer. The consumer checks the
 copy hash, packed identity and installed name and version before imports and
-the CLI smoke test. Repeat verification, the isolated archive consumer and
-CI on the corrected revision still need confirmation. The existing canary
-version identifies a prior release. New publication requires a fresh version,
-new package seals and separate approval.
+the CLI smoke test. The corrected consumer passed locally. The [first CI run](https://github.com/unisanetech/unisane-ops/actions/runs/52827314921) passed on the native validation commit. Its historical canary coordinate remains reserved for its original bytes.
 
 The existing AWS dependency graph also includes `@smithy/core` 3.33.3.
 [AWS documents a redaction issue](https://github.com/aws/aws-sdk-js-v3/issues/8393)
@@ -97,4 +94,34 @@ logger configuration separately.
 
 ## Development toolchain
 
-The old TypeScript parser imported minimatch 9.0.9. Both the [escaping advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) and the [matching advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) include that release. Select typescript-eslint 8.79.0 with its native minimatch 11 dependency. The lock selects 11.0.31 and retains the separate 3.1.5 consumer outside the affected ranges. Keep the eleven runtime archive manifests and private coordinates unchanged. Verify the shared dependency graph, frozen installation, generated inventory and full repository checks before merging. Treat unrelated alerts as separate triage.
+The old TypeScript parser imported minimatch 9.0.9. Both the [escaping advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) and the [matching advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) include that release. Select typescript-eslint 8.79.0 with its native minimatch 11 dependency. The lock selects 11.0.31 and retains the separate 3.1.5 consumer outside the affected ranges. The [toolchain CI run](https://github.com/unisanetech/unisane-ops/actions/runs/52832325778) passed on `5214510` with the original runtime package coordinates unchanged. Treat unrelated alerts as separate triage.
+
+
+## Native private pilot
+
+Task `T-e968c91e` assigns version `0.2.0` to the eleven approved Ops
+packages under the restricted `pilot` tag. The [plan](../../.github/pilot.json)
+pins the previous pilot integrity and expected `latest` for each owner. The
+older pilot promoted historical registry bytes and cannot carry this change.
+Use fresh archives built from the reviewed source. The hosted runtime and
+console remain outside this release.
+
+Run `pnpm verify`, `python3 -I -B tests/private-pilot.py`,
+`node scripts/private-release.mjs prepare` and
+`node scripts/private-release.mjs consumer`. Preparation verifies the seven
+owner seals, the pack graph and exact internal versions in the archives.
+The consumer installs those same archives, imports the expected entry points
+and checks the CLI version. Retain the receipt and all eleven SHA-512 values.
+
+The [protected manual workflow](../../.github/workflows/publish-private.yml)
+requires confirmation `publish-pilot-0.2.0` and the successful main push CI
+run ID as `source_run`. It checks the repository, revision, workflow and
+attempt. The protected job uses npm trusted publishing with a sparse checkout.
+It preflights every registry record before any upload, verifies downloads
+and preserves the reviewed `latest` tags. After an interruption, reuse the
+same successful CI run. A version conflict, modified archive, stale tag or
+new revision requires review. Never replace an occupied version.
+
+A CI artifact proves a package build. Require the registry receipt and
+the consumer's exact frozen installation before treating adoption as complete.
+No host, deployment, provider or console activation follows from this workflow.

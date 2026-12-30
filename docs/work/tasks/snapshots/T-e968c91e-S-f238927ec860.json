@@ -1,0 +1,148 @@
+{
+  "snapshotId": "S-f238927ec860",
+  "taskId": "T-e968c91e",
+  "sessionId": "ops-native-pilot-3012",
+  "actorId": "ops-native-pilot",
+  "baseRevision": "521451066ae4685f092a07d10cb3f2f362e02dbb",
+  "paths": [
+    {
+      "path": ".github/pilot.json",
+      "digest": "4b5be8975e164ff44141ae459a43f16eff32f33ecfe8a10cea26c87aac0751d5",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": ".github/pilot.py",
+      "digest": "cbc5c79ba0f7514f2857d36ac975d9e43510835517565439d79d2201d4c13759",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "digest": "e479502e1df48fc54d0ca1decdcce9b36806fd05e6cfbe57b176c479b72a14c2",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": ".github/workflows/publish-private.yml",
+      "digest": "fd6b3335fe96361b546cb49af3da9d3226bbfed4b80de7e549e72feabc8d982b",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "docs/findings/F-20261230-ops-zod-native-validation.md",
+      "digest": "d965e59ee22e84151c260682501c65a3e5ef835d98116e81d43d3549fe759a88",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "docs/reference/generated/repository/standalone-repository-integrity.json",
+      "digest": "4602b300b72d681bb04666d29c44c756662dbbbfbd899a940f7879fd0fb78b8a",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/cloud/pack.manifest.json",
+      "digest": "d3c384eaa6affff880ca5ba6b3b0a1cafd6aeef8dc92084830774ac324bda9fc",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/cloud/package.json",
+      "digest": "dc3e490baa362c172459e108d13b982a337705a0042fce69d72dfb8ae8405980",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/framework-ops/package.json",
+      "digest": "50dc0d92f85fcd5cb627e28e78f64c5897418e15898a35f8f9e270493c479e1f",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/growth/pack.manifest.json",
+      "digest": "c62f70e91f2246315b768f0cfb842b9a5b3238d10f12bc3d251ffdb5c1c60df3",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/growth/package.json",
+      "digest": "a50eab054b14338a82c64875a944e92a86eb4698e834744a4649db8e2b923e8b",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/ops-engine/package.json",
+      "digest": "ca5a7f173acd99f1ca5828054bcffc2ec6b8c1c96f80603ccc7d911ed95d9c2c",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/ops-mcp/package.json",
+      "digest": "454c4456a7a6d581a0b65d283ae96432ecc46c444232d767d887287ef1bfba7e",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-aws/pack.manifest.json",
+      "digest": "677bd529b71dcac781de3256d35a384d911bfc9e6e50f730d099a5180fedcff3",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-aws/package.json",
+      "digest": "3f9a110a61ecae4123695899de8bfb7a862136265f52458481a05ad060f28cf5",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-cloudflare/pack.manifest.json",
+      "digest": "3a27e02c30a708f927a95c188a8b950a268bf881ed1424a17b7f770d41debfe3",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-cloudflare/package.json",
+      "digest": "7d712b8d53c5665820b53c6ae00901a9bcb95ffe13741e624b69c561568b08dd",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-google/pack.manifest.json",
+      "digest": "dc4135ee4a54d573a5db8f78d224c3c35dd66d2412e26869a994f7f376020150",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-google/package.json",
+      "digest": "7c62878fe9c9ebc13b02129b718f6e577f551b85be475d4d2e99c7d2232ce64a",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-meta/pack.manifest.json",
+      "digest": "2d6b759f3b622f16c5c97d3e2611b6b2c7ce611b162c5189fa4cde2e95c6b946",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/provider-meta/package.json",
+      "digest": "12a690dd8899d1fc7fd76849b9363ab9be7ac457e4dbb805c63acc088dfa0ab4",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/unisane-ops/core.manifest.json",
+      "digest": "9471023416ee4bd15c5312c2871db4e5129af8a369cf315ed58582427a1543cf",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/unisane-ops/package.json",
+      "digest": "132c9e485442fa0b35c3bd7fe668e67ab5d9345d8ae69373e387f371e92c0902",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "packages/web-runtime/package.json",
+      "digest": "8cde9679d134ef9e4632143be90acb462727f097c73288e027cf8c74e0592f1d",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "scripts/private-release.mjs",
+      "digest": "ce901304816eaa382a6b5503a2bbee356ab5feaed36eab29a75e7c064d6a3463",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "tests/private-pilot.py",
+      "digest": "8241c42894d2c145e61168d38336e9c9789b224218c22e97599309f60841e548",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "tests/private-pilot.test.mjs",
+      "digest": "de9f199ca4151c34bcd5240c30eb4fb50478aa25d13e345498905ddb288cf929",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    }
+  ],
+  "digest": "f238927ec860be1cf720943758c135dd3116dc0ba148d480be95ccf43957f860",
+  "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs",
+  "createdAt": "2026-12-30T21:44:40.949Z",
+  "artifactPath": "docs/work/tasks/snapshots/T-e968c91e-S-f238927ec860.json"
+}

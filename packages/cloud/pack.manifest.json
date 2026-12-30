@@ -3,7 +3,7 @@
   "kind": "unisane.pack-manifest",
   "packId": "cloud",
   "packageName": "@unisane/cloud",
-  "version": "0.1.0-next.20260913.1",
+  "version": "0.2.0",
   "packApiVersion": 1,
   "trust": "first-party",
   "commands": [
@@ -674,6 +674,6 @@
   ],
   "integrity": {
     "algorithm": "sha256",
-    "manifestHash": "bce5f3eb8103436f80902a39a104b820a836a748ca6fe17b851644e0a71e4815"
+    "manifestHash": "f01d217b930766701d5eaa7c9fa3c334c17095ab4eba200cd7b5508959082d34"
   }
 }

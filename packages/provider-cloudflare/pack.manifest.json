@@ -3,7 +3,7 @@
   "kind": "unisane.pack-manifest",
   "packId": "provider.cloudflare",
   "packageName": "@unisane/provider-cloudflare",
-  "version": "0.1.0-next.20260913.1",
+  "version": "0.2.0",
   "packApiVersion": 1,
   "trust": "first-party",
   "commands": [
@@ -42,6 +42,6 @@
   "reservedRootNames": [],
   "integrity": {
     "algorithm": "sha256",
-    "manifestHash": "a3d6328cd99fcaacb51dbaaa2dfbaa1b6d539ba67d32bd3d89ff39a56e2b7dff"
+    "manifestHash": "ccefc5ff8b03a2d28141dc7b3d373dfd9fbf11f214add6858acad727188671d2"
   }
 }

@@ -40,3 +40,21 @@ jobs:
 
       - name: Verify repository
         run: pnpm verify
+
+      - name: Test the trusted publisher without credentials
+        run: python3 -I -B tests/private-pilot.py
+
+      - name: Verify exact private archives in a clean consumer
+        run: |
+          node scripts/private-release.mjs prepare
+          node scripts/private-release.mjs consumer
+
+      - name: Preserve the verified main archive set
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'unisanetech/unisane-ops'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-verified-${{ github.run_attempt }}
+          path: .tmp/private-release
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30

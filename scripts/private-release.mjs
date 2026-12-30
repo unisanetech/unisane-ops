@@ -31,17 +31,36 @@ const selected = readdirSync(join(root, 'packages'))
   .filter(({ manifest }) => policy.acceptedPrivatePackages.includes(manifest.name));
 assert.equal(selected.length, policy.acceptedPrivatePackages.length);
 const version = selected[0].manifest.version;
-assert(/^\d+\.\d+\.\d+-next\.[0-9.]+$/u.test(version), 'Expected one exact next canary version');
+const plan = read(join(root, '.github/pilot.json'));
+const isNext = /^\d+\.\d+\.\d+-next\.[0-9.]+$/u.test(version);
+const tag = isNext ? 'next' : 'pilot';
+if (process.argv.includes('--next-only') || process.argv[2] === 'publish') {
+  assert(isNext, 'Only prereleases can use the next channel');
+}
+if (!isNext) {
+  assert.equal(version, plan.version);
+  assert.match(version, /^\d+\.\d+\.\d+$/u);
+  assert.equal(plan.access, 'restricted');
+}
+assert.deepEqual(
+  plan.packages.map((row) => row.name).sort(),
+  [...policy.acceptedPrivatePackages].sort(),
+);
 const targets = (value) =>
   typeof value === 'string' ? [value] : Object.values(value ?? {}).flatMap(targets);
 
-function prepare() {
+async function prepare() {
+  const { validatePackGraph, verifyPackManifestIntegrity } =
+    await import('../packages/ops-engine/dist/pack.js');
+  const seals = [];
   rmSync(output, { recursive: true, force: true });
   mkdirSync(output, { recursive: true });
   const packages = [];
   for (const { path, manifest } of selected) {
     assert.equal(manifest.version, version);
     assert.equal(manifest.publishConfig.access, 'restricted');
+    assert.equal(manifest.publishConfig.tag, tag);
+    assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/');
     assert(manifest.name.startsWith('@unisane/'));
     run('pnpm', ['pack', '--pack-destination', output], path);
     const archive = `${manifest.name.replace('@unisane/', 'unisane-')}-${version}.tgz`;
@@ -55,7 +74,28 @@ function prepare() {
       );
     }
     const packed = JSON.parse(run('tar', ['-xOf', archivePath, 'package/package.json']));
-    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+    assert.equal(packed.name, manifest.name);
+    assert.equal(packed.version, version);
+    assert.deepEqual(packed.publishConfig, manifest.publishConfig);
+    const row = plan.packages.find(({ name }) => name === packed.name);
+    const files = paths.filter((file) => /^package\/(core|pack)\.manifest\.json$/u.test(file));
+    assert.deepEqual(files, row.manifest ? [`package/${row.manifest}`] : []);
+    if (row.manifest) {
+      const seal = JSON.parse(run('tar', ['-xOf', archivePath, files[0]]));
+      seals.push(
+        verifyPackManifestIntegrity(seal, {
+          packageName: packed.name,
+          installedVersion: version,
+          trustedPackageNames: policy.acceptedPrivatePackages,
+        }),
+      );
+    }
+    for (const field of [
+      'dependencies',
+      'optionalDependencies',
+      'peerDependencies',
+      'devDependencies',
+    ]) {
       for (const [name, coordinate] of Object.entries(packed[field] ?? {})) {
         assert(!/^(workspace:|file:|link:|catalog:)/u.test(coordinate));
         if (name.startsWith('@unisane/')) {
@@ -72,9 +112,20 @@ function prepare() {
     }
     packages.push({ name: manifest.name, version, archive, integrity: hash(archivePath) });
   }
+  assert.equal(validatePackGraph(seals).length, 7);
+  const sourceCommit = run('git', ['rev-parse', 'HEAD']).trim();
+  const sourceDirty = Boolean(run('git', ['status', '--porcelain']).trim());
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    assert.equal(sourceCommit, process.env.GITHUB_SHA);
+    assert.equal(sourceDirty, false);
+  }
   write(join(output, 'receipt.json'), {
-    sourceCommit: run('git', ['rev-parse', 'HEAD']).trim(),
-    sourceDirty: Boolean(run('git', ['status', '--porcelain']).trim()),
+    sourceCommit,
+    sourceDirty,
+    sourceRun: process.env.GITHUB_RUN_ID,
+    sourceAttempt: process.env.GITHUB_RUN_ATTEMPT,
+    tag,
+    access: plan.access,
     registryVerified: false,
     packages,
   });
@@ -87,12 +138,18 @@ function consumer() {
     receipt.packages.map((entry) => entry.name).sort(),
     [...policy.acceptedPrivatePackages].sort(),
   );
+  assert.equal(receipt.sourceCommit, run('git', ['rev-parse', 'HEAD']).trim());
+  assert.equal(receipt.tag, tag);
+  assert.equal(receipt.access, plan.access);
   const directory = mkdtempSync(join(tmpdir(), 'ops-private-consumer-'));
   try {
     const dependencies = Object.fromEntries(
       receipt.packages.map((entry, index) => {
         assert.equal(entry.version, version);
-        assert.equal(entry.archive, `${entry.name.replace('@unisane/', 'unisane-')}-${version}.tgz`);
+        assert.equal(
+          entry.archive,
+          `${entry.name.replace('@unisane/', 'unisane-')}-${version}.tgz`,
+        );
         const archive = join(output, entry.archive);
         assert.equal(hash(archive), entry.integrity);
         // pnpm includes file coordinates in store names. Keep the source checkout path out of them.
@@ -187,7 +244,14 @@ async function publish() {
     }
   }
   for (const entry of receipt.packages) {
-    const args = ['view', `${entry.name}@${version}`, 'dist.integrity', '--prefer-online', '--json', '--registry=https://registry.npmjs.org/'];
+    const args = [
+      'view',
+      `${entry.name}@${version}`,
+      'dist.integrity',
+      '--prefer-online',
+      '--json',
+      '--registry=https://registry.npmjs.org/',
+    ];
     await waitForPublishedIntegrity(() => JSON.parse(run('npm', args, output)), entry.integrity);
     console.log(`Registry verified ${entry.name}@${version}`);
   }
@@ -197,4 +261,4 @@ async function publish() {
 
 const mode = process.argv[2];
 assert(['prepare', 'consumer', 'publish'].includes(mode));
-await ({ prepare, consumer, publish })[mode]();
+await { prepare, consumer, publish }[mode]();

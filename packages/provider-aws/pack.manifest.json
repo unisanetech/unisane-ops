@@ -3,7 +3,7 @@
   "kind": "unisane.pack-manifest",
   "packId": "provider-aws",
   "packageName": "@unisane/provider-aws",
-  "version": "0.1.0-next.20260913.1",
+  "version": "0.2.0",
   "packApiVersion": 1,
   "trust": "first-party",
   "commands": [
@@ -44,6 +44,6 @@
   "reservedRootNames": [],
   "integrity": {
     "algorithm": "sha256",
-    "manifestHash": "6f930ad3563ab8942ebc44be37120d0679a7d4db297156f5c1ee90e1f28dc7f1"
+    "manifestHash": "17b7c355777f42839d9cf561ec1810387ef4f3e89023edc361e5f82c01a84f35"
   }
 }

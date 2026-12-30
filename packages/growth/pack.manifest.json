@@ -3,7 +3,7 @@
   "kind": "unisane.pack-manifest",
   "packId": "growth",
   "packageName": "@unisane/growth",
-  "version": "0.1.0-next.20260913.1",
+  "version": "0.2.0",
   "packApiVersion": 1,
   "trust": "first-party",
   "commands": [
@@ -639,6 +639,6 @@
   ],
   "integrity": {
     "algorithm": "sha256",
-    "manifestHash": "06d22ed5276f64cf3c3fcfc806bd826af8f28d2f0eede15c640d294b4c1d61a0"
+    "manifestHash": "045edfccc0362618a0de6326d323571400a802815802e02cf35d327a2a025367"
   }
 }

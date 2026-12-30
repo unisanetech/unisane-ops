@@ -1,6 +1,6 @@
 {
   "name": "@unisane/framework-ops",
-  "version": "0.1.0-next.20260913.1",
+  "version": "0.2.0",
   "description": "Descriptor-only Unisane Framework integration for Unisane Ops",
   "license": "MIT",
   "repository": {
@@ -11,7 +11,7 @@
   "publishConfig": {
     "access": "restricted",
     "registry": "https://registry.npmjs.org/",
-    "tag": "next"
+    "tag": "pilot"
   },
   "type": "module",
   "sideEffects": false,

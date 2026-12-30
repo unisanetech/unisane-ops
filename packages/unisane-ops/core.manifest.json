@@ -3,7 +3,7 @@
   "kind": "unisane.pack-manifest",
   "packId": "core",
   "packageName": "@unisane/ops",
-  "version": "0.1.0-next.20260913.1",
+  "version": "0.2.0",
   "packApiVersion": 1,
   "trust": "first-party",
   "commands": [
@@ -242,6 +242,6 @@
   ],
   "integrity": {
     "algorithm": "sha256",
-    "manifestHash": "cea52c5057da762ddf11912d5eff6195467278d8562585b7a73917a7dff43d6e"
+    "manifestHash": "78f820439dd6ff6a099eccc7096d400edd913d444f147d8484387f8919537817"
   }
 }
