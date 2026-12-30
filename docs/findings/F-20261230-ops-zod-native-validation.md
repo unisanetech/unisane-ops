@@ -125,3 +125,26 @@ new revision requires review. Never replace an occupied version.
 A CI artifact proves a package build. Require the registry receipt and
 the consumer's exact frozen installation before treating adoption as complete.
 No host, deployment, provider or console activation follows from this workflow.
+
+## Private registry read recovery
+
+The [first protected run](https://github.com/unisanetech/unisane-ops/actions/runs/52847501235)
+reached the registry preflight and stopped on HTTP 400 at its first package
+metadata request. No archive was uploaded. Task `T-d9f454c6` separates
+registry reads from trusted publishing. The failed request alone cannot
+establish which input the registry rejected.
+
+Give only the protected Python step the existing `NPM_READ_TOKEN` secret
+for metadata and tarball downloads. Read scoped names with a lowercase
+`%2f`, forbid redirects, bypass stale cached metadata and verify downloaded
+bytes. Retry only bounded rate limits on reads. Missing access, tag changes,
+incorrect package identities and integrity mismatches stop the release.
+The npm CLI runs in an empty directory with a separate home, no user npm
+configuration and an explicit GitHub identity environment. It cannot inherit
+the private reader or a legacy npm credential.
+
+Use a fresh successful main CI run for the corrected source. Its archive,
+source commit, workflow and attempt must match the protected dispatch.
+Recheck all eleven previous pilot anchors and the existing latest tags.
+Retain the successful registry receipt and reconcile each exact version
+against the downloaded digest before adopting any package.

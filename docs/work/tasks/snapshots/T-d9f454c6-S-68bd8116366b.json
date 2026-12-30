@@ -1,0 +1,38 @@
+{
+  "snapshotId": "S-68bd8116366b",
+  "taskId": "T-d9f454c6",
+  "sessionId": "ops-pilot-read-3012",
+  "actorId": "ops-pilot-read",
+  "baseRevision": "a647667db8b1a2d53c33252dc25ea6c6d6688ddb",
+  "paths": [
+    {
+      "path": ".github/pilot.py",
+      "digest": "23b13d686ba641e4d73080e636b92ee154a7173de83614322536197618b793a0",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": ".github/workflows/publish-private.yml",
+      "digest": "b3c10f08044fec499dac3562f577a42787fc412ab9ed0817fac60814332d7a5b",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "docs/findings/F-20261230-ops-zod-native-validation.md",
+      "digest": "f77b90f59d4df27fd3dda5547da9f0814139fe83a820a60a49a8aee7ccad8e4d",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "docs/reference/generated/repository/standalone-repository-integrity.json",
+      "digest": "75b32f36d855c0c9ff8c64689faf6d20a062012f3e013d5aed09b83c7eb5afbf",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "tests/private-pilot.py",
+      "digest": "758167ba0ae145771f05bf8d4ad0d468c8aeb97d1d95f651c0d3a2da9adc2085",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    }
+  ],
+  "digest": "68bd8116366bb79faa1b049ef233f9470bbff26ce9a27363e8020343b9c29133",
+  "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs",
+  "createdAt": "2026-12-30T22:10:09.455Z",
+  "artifactPath": "docs/work/tasks/snapshots/T-d9f454c6-S-68bd8116366b.json"
+}

@@ -8,9 +8,10 @@ from pathlib import Path
 import re
 import subprocess
 import tarfile
+import tempfile
 import time
+import urllib.error
 import urllib.request
-from urllib.parse import quote
 
 REGISTRY = 'https://registry.npmjs.org/'
 PLAN = json.loads(Path(__file__).with_suffix('.json').read_text())
@@ -70,23 +71,27 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError('Unexpected registry redirect')
 
 
-def request(url, token='', post=None):
-    headers = {'Authorization': 'Bearer ' + token} if token else {}
-    req = urllib.request.Request(url, data=post, headers=headers)
-    with urllib.request.build_opener(NoRedirect).open(req, timeout=40) as response:
-        return response.read()
-
-
-def reader(name):
-    url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=npm%3Aregistry.npmjs.org'
-    identity = json.loads(request(url, os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']))['value']
-    exchange = REGISTRY + '-/npm/v1/oidc/token/exchange/package/' + quote(name, safe='@')
-    return json.loads(request(exchange, identity, b''))['token']
+def request(path):
+    # Read with the private reader only. npm obtains its own publishing identity.
+    token = os.environ.get('NPM_READ_TOKEN')
+    require(token, 'Private npm reader required before publication')
+    headers = {'Authorization': 'Bearer ' + token, 'Cache-Control': 'no-cache'}
+    req = urllib.request.Request(REGISTRY + path, headers=headers)
+    for attempt in range(3):
+        try:
+            with urllib.request.build_opener(NoRedirect).open(req, timeout=40) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or attempt == 2:
+                raise RuntimeError(f'Private registry read failed (HTTP {error.code})') from None
+            wait = int(error.headers.get('Retry-After', 2 ** attempt))
+            require(0 <= wait <= 60, 'Rate limited. Reconcile later.')
+            time.sleep(wait)
 
 
 def registry(row):
-    name = row['name']
-    return json.loads(request(REGISTRY + quote(name, safe='@'), reader(name)))
+    name = row['name'].replace('/', '%2f')
+    return json.loads(request(name + '?check=' + str(time.time_ns())))
 
 
 def check(row, integrity, doc):
@@ -101,9 +106,28 @@ def check(row, integrity, doc):
         return False
     require(info['dist']['integrity'] == integrity, name + ' version conflict')
     require(doc['dist-tags']['pilot'] == VERSION, name + ' incorrect pilot tag')
-    url = REGISTRY + name + '/-/' + name.split('/')[1] + '-' + VERSION + '.tgz'
-    require(digest(request(url, reader(name))) == integrity, name + ' registry download differs')
+    path = name + '/-/' + name.split('/')[1] + '-' + VERSION + '.tgz'
+    require(digest(request(path)) == integrity, name + ' registry download differs')
     return True
+
+
+def upload(path):
+    # Do not inherit the reader, a legacy npm writer or the checkout's npm config.
+    env = {k: os.environ[k] for k in ('PATH', 'GITHUB_ACTIONS', 'ACTIONS_ID_TOKEN_REQUEST_URL',
+                                      'ACTIONS_ID_TOKEN_REQUEST_TOKEN', 'GITHUB_REPOSITORY',
+                                      'GITHUB_REF', 'GITHUB_SHA', 'GITHUB_WORKFLOW_REF', 'GITHUB_RUN_ID',
+                                      'GITHUB_RUN_ATTEMPT', 'GITHUB_EVENT_NAME', 'GITHUB_SERVER_URL',
+                                      'GITHUB_WORKFLOW_SHA', 'GITHUB_WORKFLOW', 'GITHUB_REPOSITORY_ID',
+                                      'GITHUB_REPOSITORY_OWNER_ID', 'RUNNER_ENVIRONMENT')
+           if k in os.environ}
+    require(env.get('ACTIONS_ID_TOKEN_REQUEST_URL') and env.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN'),
+            'GitHub trusted publishing identity required')
+    with tempfile.TemporaryDirectory() as home:
+        env.update(HOME=home, CI='true', NPM_CONFIG_USERCONFIG=os.devnull)
+        subprocess.run(['npm', 'publish', str(path), '--ignore-scripts', '--tag', 'pilot',
+                        '--registry', REGISTRY, '--access', 'restricted', '--loglevel=error',
+                        '--fetch-retries=0', '--provenance=false'], cwd=home, env=env, check=True,
+                       stdin=subprocess.DEVNULL, timeout=120)
 
 
 def publish(archives):
@@ -113,9 +137,7 @@ def publish(archives):
                if not check(row, integrity, registry(row))]
     for row, path, integrity in pending:
         require(digest(path.read_bytes()) == integrity, row['name'] + ' changed before publish')
-        subprocess.run(['npm', 'publish', str(path), '--ignore-scripts', '--tag', 'pilot',
-                        '--registry', REGISTRY, '--access', 'restricted', '--loglevel=error',
-                        '--provenance=false'], cwd=path.parent, check=True)
+        upload(path)
         for delay in (1, 3, 8, 15, 30):
             time.sleep(delay)
             if check(row, integrity, registry(row)):
@@ -126,7 +148,12 @@ def publish(archives):
 
 
 def main():
-    require(os.environ['GITHUB_REPOSITORY'] == PLAN['repository'] and
+    workflow = PLAN['repository'] + '/.github/workflows/publish-private.yml@refs/heads/main'
+    require(os.environ['GITHUB_ACTIONS'] == 'true' and
+            os.environ['GITHUB_WORKFLOW_REF'] == workflow and
+            os.environ['GITHUB_ACTOR_ID'] == '67230713' and
+            os.environ['GITHUB_TRIGGERING_ACTOR'] == 'Croodo' and
+            os.environ['GITHUB_REPOSITORY'] == PLAN['repository'] and
             os.environ['GITHUB_REF'] == 'refs/heads/main' and
             os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and
             os.environ['OPS_CONFIRMATION'] == 'publish-pilot-' + VERSION and

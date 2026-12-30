@@ -33,7 +33,6 @@ class PilotTest(unittest.TestCase):
         self.row = pilot.PLAN['packages'][0]
         self.integrity = pilot.digest(b'archive')
         self.enterContext(patch.dict(os.environ, {}, clear=True))
-        self.reader = self.enterContext(patch.object(pilot, 'reader', return_value='test'))
         self.request = self.enterContext(patch.object(pilot, 'request', return_value=b'archive'))
         self.publish = self.enterContext(patch.object(pilot.subprocess, 'run'))
 
@@ -71,6 +70,11 @@ class PilotTest(unittest.TestCase):
         root = Path(self.enterContext(TemporaryDirectory()))
         path = root / 'file.tgz'
         path.write_bytes(b'archive')
+        os.environ.update(ACTIONS_ID_TOKEN_REQUEST_URL='https://identity.invalid/',
+                          ACTIONS_ID_TOKEN_REQUEST_TOKEN='identity',
+                          NPM_READ_TOKEN='reader', NODE_AUTH_TOKEN='stale', NPM_TOKEN='stale',
+                          NPM_CONFIG_USERCONFIG='/private/config', UNISANE_PACKAGES_TOKEN='stale',
+                          GITHUB_ACTIONS='true', GITHUB_TOKEN='other-credential')
         states = [registry_entry(self.row), registry_entry(self.row, self.integrity)]
         with patch.object(pilot, 'registry', side_effect=states), patch.object(pilot.time, 'sleep'):
             pilot.publish([(self.row, path, self.integrity)])
@@ -79,7 +83,17 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(args[args.index('--tag') + 1], 'pilot')
         self.assertEqual(args[args.index('--access') + 1], 'restricted')
         self.assertIn('--ignore-scripts', args)
-        self.request.assert_called_once()
+        self.assertIn('--fetch-retries=0', args)
+        options = self.publish.call_args.kwargs
+        self.assertEqual(options['timeout'], 120)
+        self.assertEqual(options['env'], {
+            'ACTIONS_ID_TOKEN_REQUEST_URL': 'https://identity.invalid/',
+            'ACTIONS_ID_TOKEN_REQUEST_TOKEN': 'identity',
+            'GITHUB_ACTIONS': 'true', 'CI': 'true', 'HOME': options['cwd'],
+            'NPM_CONFIG_USERCONFIG': os.devnull,
+        })
+        self.assertNotEqual(str(root), options['cwd'])
+        self.request.assert_called_once_with('@unisane/cloud/-/cloud-' + pilot.VERSION + '.tgz')
 
     def test_receipt_is_bound_to_attempt_source_and_every_archive(self):
         root = Path(self.enterContext(TemporaryDirectory()))
@@ -112,6 +126,76 @@ class PilotTest(unittest.TestCase):
         target.write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError, 'archive digest'):
             pilot.verified_archives(root)
+
+
+class RegistryReadTest(unittest.TestCase):
+    def setUp(self):
+        self.row = pilot.PLAN['packages'][0]
+        self.integrity = pilot.digest(b'archive')
+        self.enterContext(patch.dict(os.environ, {}, clear=True))
+        os.environ.update(NPM_READ_TOKEN='reader', ACTIONS_ID_TOKEN_REQUEST_TOKEN='identity',
+                          ACTIONS_ID_TOKEN_REQUEST_URL='https://identity.invalid/')
+        self.builder = self.enterContext(patch.object(pilot.urllib.request, 'build_opener'))
+        self.open = self.builder.return_value.open
+        self.read = self.open.return_value.__enter__.return_value.read
+        self.sleep = self.enterContext(patch.object(pilot.time, 'sleep'))
+        self.upload = self.enterContext(patch.object(pilot.subprocess, 'run'))
+
+    def test_reader_only_for_scoped_metadata_and_tarball(self):
+        doc = registry_entry(self.row, self.integrity)
+        self.read.side_effect = [json.dumps(doc).encode(), b'archive']
+        with patch.object(pilot.time, 'time_ns', return_value=100):
+            pilot.publish([(self.row, None, self.integrity)])
+        self.assertEqual(self.open.call_count, 2)
+        urls = ['@unisane%2fcloud?check=100', '@unisane/cloud/-/cloud-' + pilot.VERSION + '.tgz']
+        for call, url in zip(self.open.call_args_list, urls):
+            request = call.args[0]
+            self.assertEqual(request.full_url, pilot.REGISTRY + url)
+            self.assertEqual(request.get_method(), 'GET')
+            self.assertEqual(request.get_header('Authorization'), 'Bearer reader')
+            self.assertEqual(request.get_header('Cache-control'), 'no-cache')
+            self.assertEqual(call.kwargs['timeout'], 40)
+        self.assertEqual(self.builder.call_args.args, (pilot.NoRedirect,))
+        with self.assertRaisesRegex(ValueError, 'redirect'):
+            pilot.NoRedirect().redirect_request()
+        self.upload.assert_not_called()
+
+    def test_bad_read_stops_all_writes(self):
+        for code in (400, 401, 403, 404, 500):
+            self.open.side_effect = pilot.urllib.error.HTTPError('url', code, 'rejected', {}, None)
+            with self.assertRaisesRegex(RuntimeError, f'HTTP {code}'):
+                pilot.publish([(self.row, None, self.integrity)])
+        self.assertEqual(self.open.call_count, 5)
+        self.sleep.assert_not_called()
+        self.upload.assert_not_called()
+
+    def test_failed_download_stops_other_pending_writes(self):
+        rows = pilot.PLAN['packages'][:2]
+        self.read.side_effect = [json.dumps(registry_entry(rows[0])).encode(),
+                                 json.dumps(registry_entry(rows[1], self.integrity)).encode(),
+                                 pilot.urllib.error.HTTPError('url', 403, 'rejected', {}, None)]
+        with self.assertRaisesRegex(RuntimeError, 'HTTP 403'):
+            pilot.publish([(row, None, self.integrity) for row in rows])
+        self.upload.assert_not_called()
+
+    def test_only_rate_limits_may_retry_and_are_bounded(self):
+        self.open.side_effect = pilot.urllib.error.HTTPError('url', 429, 'rate', {}, None)
+        with self.assertRaisesRegex(RuntimeError, 'HTTP 429'):
+            pilot.publish([(self.row, None, self.integrity)])
+        self.assertEqual(self.open.call_count, 3)
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [1, 2])
+        self.upload.assert_not_called()
+
+    def test_missing_credentials_do_not_fall_back_to_each_other(self):
+        del os.environ['NPM_READ_TOKEN']
+        with self.assertRaisesRegex(ValueError, 'reader required'):
+            pilot.publish([(self.row, None, self.integrity)])
+        os.environ['NPM_READ_TOKEN'] = 'reader'
+        del os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']
+        with self.assertRaisesRegex(ValueError, 'publishing identity'):
+            pilot.upload('file.tgz')
+        self.open.assert_not_called()
+        self.upload.assert_not_called()
 
 
 if __name__ == '__main__':

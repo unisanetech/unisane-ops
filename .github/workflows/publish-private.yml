@@ -140,6 +140,7 @@ jobs:
       - name: Verify and publish only the reviewed archives under pilot
         run: python3 -I -B .github/pilot.py
         env:
+          NPM_READ_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
           OPS_SOURCE_RUN: ${{ inputs.source_run }}
           OPS_SOURCE_ATTEMPT: ${{ needs.select-pilot.outputs.attempt }}
           OPS_CONFIRMATION: ${{ inputs.confirmation }}
