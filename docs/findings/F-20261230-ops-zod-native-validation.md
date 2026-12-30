@@ -148,3 +148,28 @@ source commit, workflow and attempt must match the protected dispatch.
 Recheck all eleven previous pilot anchors and the existing latest tags.
 Retain the successful registry receipt and reconcile each exact version
 against the downloaded digest before adopting any package.
+
+## Interpreting a partial publication
+
+The [first corrected dispatch](https://github.com/unisanetech/unisane-ops/actions/runs/52851085930)
+verified the registry preflight and published `@unisane/cloud@0.2.0`.
+The [second dispatch](https://github.com/unisanetech/unisane-ops/actions/runs/52851527274)
+verified those exact bytes before stopping again on `@unisane/framework-ops`
+with `ENEEDAUTH`. The error identifies missing usable credentials at the
+publish step. It does not identify the failed exchange or establish why it
+failed. Do not republish an existing version.
+
+Task `T-70ae2940` captures npm's verbose diagnostic stream in memory with
+disk logging disabled. Only the reviewed package name, a fixed failure
+category and an HTTP status from that package's registry token exchange
+can appear in the exception. Keep raw npm streams, request URLs and
+identity response bodies out of CI output and stored artifacts. A timeout
+requires reconciliation before retry. Review the
+[npm troubleshooting guidance](https://docs.npmjs.com/trusted-publishers/#troubleshooting)
+for the affected package. Preserve the same workflow, environment,
+approval and isolated credential boundaries.
+
+For a diagnostic-only revision, compare each of the eleven fresh CI archive
+digests against the reviewed set before dispatch. Stop on changed archives.
+The protected job still verifies published versions and exact tags across
+the full release before sending any pending package.

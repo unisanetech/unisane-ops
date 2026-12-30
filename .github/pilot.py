@@ -111,7 +111,30 @@ def check(row, integrity, doc):
     return True
 
 
-def upload(path):
+def publish_failure(name, stderr):
+    """Return only fixed categories and the matching package exchange status."""
+    log = (stderr or b'').decode('utf-8', errors='replace')
+    endpoint = REGISTRY + '-/npm/v1/oidc/token/exchange/package/'
+    target = re.escape(endpoint) + re.escape(name).replace('/', '%2[fF]')
+    status = re.search(r'^npm http fetch POST ([1-5][0-9]{2}) ' + target + r' [0-9]+ms', log, re.M)
+    suffix = f' (exchange HTTP {status[1]})' if status else ''
+    # Do not include URLs, arbitrary npm codes, body text or raw credential errors.
+    for marker, category in (
+        ('Failed to fetch id_token from GitHub', 'GitHub identity request failed'),
+        ('Failed token exchange request', 'npm identity exchange failed'),
+        ('Failed because token exchange was missing the token', 'npm identity response incomplete'),
+        ('Successfully retrieved and set token', 'publication failed after identity exchange'),
+        ('Failure with message', 'trusted publishing failed'),
+    ):
+        if re.search(r'^npm (?:verbose|verb) oidc ' + re.escape(marker), log, re.M):
+            return category + suffix
+    if re.search(r'^npm (?:error|ERR!) code ENEEDAUTH$', log, re.M):
+        return 'npm requires authentication' + suffix
+    return 'npm publication failed' + suffix
+
+
+def upload(name, path):
+    require(name in {row['name'] for row in PLAN['packages']}, 'Unexpected package')
     # Do not inherit the reader, a legacy npm writer or the checkout's npm config.
     env = {k: os.environ[k] for k in ('PATH', 'GITHUB_ACTIONS', 'ACTIONS_ID_TOKEN_REQUEST_URL',
                                       'ACTIONS_ID_TOKEN_REQUEST_TOKEN', 'GITHUB_REPOSITORY',
@@ -124,10 +147,18 @@ def upload(path):
             'GitHub trusted publishing identity required')
     with tempfile.TemporaryDirectory() as home:
         env.update(HOME=home, CI='true', NPM_CONFIG_USERCONFIG=os.devnull)
-        subprocess.run(['npm', 'publish', str(path), '--ignore-scripts', '--tag', 'pilot',
-                        '--registry', REGISTRY, '--access', 'restricted', '--loglevel=error',
-                        '--fetch-retries=0', '--provenance=false'], cwd=home, env=env, check=True,
-                       stdin=subprocess.DEVNULL, timeout=120)
+        try:
+            subprocess.run(['npm', 'publish', str(path), '--ignore-scripts', '--tag', 'pilot',
+                            '--registry', REGISTRY, '--access', 'restricted', '--loglevel=verbose',
+                            '--logs-max=0', '--color=false', '--fetch-retries=0', '--provenance=false'],
+                           cwd=home, env=env, check=True, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=120)
+        except subprocess.CalledProcessError as error:
+            raise RuntimeError(name + ' ' + publish_failure(name, error.stderr)) from None
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(name + ' npm publication timed out') from None
+        except OSError:
+            raise RuntimeError(name + ' npm could not start') from None
 
 
 def publish(archives):
@@ -137,7 +168,7 @@ def publish(archives):
                if not check(row, integrity, registry(row))]
     for row, path, integrity in pending:
         require(digest(path.read_bytes()) == integrity, row['name'] + ' changed before publish')
-        upload(path)
+        upload(row['name'], path)
         for delay in (1, 3, 8, 15, 30):
             time.sleep(delay)
             if check(row, integrity, registry(row)):

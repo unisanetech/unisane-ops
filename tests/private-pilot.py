@@ -1,4 +1,5 @@
 """Offline tests for the trusted Ops publisher. No GitHub or npm credentials."""
+from contextlib import redirect_stderr, redirect_stdout
 from importlib.util import module_from_spec, spec_from_file_location
 import io
 import json
@@ -84,8 +85,14 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(args[args.index('--access') + 1], 'restricted')
         self.assertIn('--ignore-scripts', args)
         self.assertIn('--fetch-retries=0', args)
+        self.assertIn('--loglevel=verbose', args)
+        self.assertIn('--logs-max=0', args)
+        self.assertIn('--color=false', args)
         options = self.publish.call_args.kwargs
         self.assertEqual(options['timeout'], 120)
+        self.assertTrue(options['check'])
+        self.assertEqual(options['stderr'], pilot.subprocess.PIPE)
+        self.assertEqual(options['stdout'], pilot.subprocess.DEVNULL)
         self.assertEqual(options['env'], {
             'ACTIONS_ID_TOKEN_REQUEST_URL': 'https://identity.invalid/',
             'ACTIONS_ID_TOKEN_REQUEST_TOKEN': 'identity',
@@ -160,6 +167,45 @@ class RegistryReadTest(unittest.TestCase):
             pilot.NoRedirect().redirect_request()
         self.upload.assert_not_called()
 
+    def test_failed_publish_discloses_only_the_matching_exchange_status(self):
+        private = 'do-not-emit'
+        log = ('npm http fetch GET https://identity.invalid/?' + private + ' 401 1ms\n'
+               'npm http fetch POST 500 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@unisane%2fcloud 7ms\n'
+               'npm http fetch POST 400 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@unisane%2fframework-ops 8ms\n'
+               'npm verbose oidc Failed token exchange request with body message: ' + private + '\n'
+               'npm error code ENEEDAUTH\nnpm error ' + private)
+        failure = pilot.subprocess.CalledProcessError(
+            1, ['npm', private], output=private.encode(), stderr=log.encode())
+        self.upload.side_effect = failure
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output), self.assertRaises(RuntimeError) as caught:
+            pilot.upload('@unisane/framework-ops', 'file.tgz')
+        self.assertEqual(str(caught.exception),
+                         '@unisane/framework-ops npm identity exchange failed (exchange HTTP 400)')
+        self.assertTrue(caught.exception.__suppress_context__)
+        self.assertEqual(output.getvalue(), '')
+        self.upload.assert_called_once()
+
+    def test_classifier_rejects_other_endpoints_and_unknown_output(self):
+        for code in (b'http://registry.npmjs.org/', b'https://example.invalid/'):
+            msg = (b'npm http fetch POST 403 ' + code +
+                   b'-/npm/v1/oidc/token/exchange/package/@unisane%2fcloud 42ms\n'
+                   b'npm error code ENEEDAUTH\nstray-message')
+            self.assertEqual(pilot.publish_failure('@unisane/cloud', msg),
+                             'npm requires authentication')
+        self.assertEqual(pilot.publish_failure('@unisane/cloud', b'unknown \xff body'),
+                         'npm publication failed')
+        self.assertEqual(pilot.publish_failure(
+            '@unisane/cloud', b'npm verbose oidc Failed to fetch id_token from GitHub: secret'),
+            'GitHub identity request failed')
+
+    def test_timeout_discloses_no_child_output_and_never_retries(self):
+        self.upload.side_effect = pilot.subprocess.TimeoutExpired(
+            'secret', 120, output=b'private', stderr=b'private')
+        with self.assertRaisesRegex(RuntimeError, '^@unisane/cloud npm publication timed out$'):
+            pilot.upload(self.row['name'], 'file.tgz')
+        self.upload.assert_called_once()
+
     def test_bad_read_stops_all_writes(self):
         for code in (400, 401, 403, 404, 500):
             self.open.side_effect = pilot.urllib.error.HTTPError('url', code, 'rejected', {}, None)
@@ -193,7 +239,7 @@ class RegistryReadTest(unittest.TestCase):
         os.environ['NPM_READ_TOKEN'] = 'reader'
         del os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']
         with self.assertRaisesRegex(ValueError, 'publishing identity'):
-            pilot.upload('file.tgz')
+            pilot.upload(self.row['name'], 'file.tgz')
         self.open.assert_not_called()
         self.upload.assert_not_called()
 
