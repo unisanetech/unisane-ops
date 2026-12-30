@@ -1,0 +1,33 @@
+{
+  "snapshotId": "S-d9cc3855c95b",
+  "taskId": "T-f78b27ac",
+  "sessionId": "ops-lint-native-3012",
+  "actorId": "zod-owner-native",
+  "baseRevision": "fdbc8f0917d026cbb89da4e802000c1b768272a7",
+  "paths": [
+    {
+      "path": "docs/findings/F-20261230-ops-zod-native-validation.md",
+      "digest": "3db603c4a6a23e7142a974cbd2112276f1f6e573f67712150cbbaf45dae8c7a2",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "docs/reference/generated/repository/standalone-repository-integrity.json",
+      "digest": "01a813d64758e57458d787c14c177da82bb74ddeb804e34921f53da7d668550d",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "package.json",
+      "digest": "bffb40c8a1498e0886188b151d2e587886d95053d919b756329ec4c0fda0c186",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "digest": "df45ae1f076763f488065e98cf4bdd0d36fc99c1bd7c783a4137b6a8ab28c76d",
+      "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs"
+    }
+  ],
+  "digest": "d9cc3855c95b56a61885470a252ce7ac25c8ddbe02ac0c86b0fdbc0f7f006c86",
+  "digestAlgorithm": "skopos-path-v2-code-unit-segment-dfs",
+  "createdAt": "2026-12-30T20:10:35.235Z",
+  "artifactPath": "docs/work/tasks/snapshots/T-f78b27ac-S-d9cc3855c95b.json"
+}

@@ -94,3 +94,7 @@ The existing AWS dependency graph also includes `@smithy/core` 3.33.3.
 when an application supplies a custom logger. Ops source review found no
 such logger. Upgrade that dependency to at least 3.38.1 and check downstream
 logger configuration separately.
+
+## Development toolchain
+
+The old TypeScript parser imported minimatch 9.0.9. Both the [escaping advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) and the [matching advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) include that release. Select typescript-eslint 8.79.0 with its native minimatch 11 dependency. The lock selects 11.0.31 and retains the separate 3.1.5 consumer outside the affected ranges. Keep the eleven runtime archive manifests and private coordinates unchanged. Verify the shared dependency graph, frozen installation, generated inventory and full repository checks before merging. Treat unrelated alerts as separate triage.
